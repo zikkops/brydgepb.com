@@ -1,5 +1,5 @@
 -- =====================================================================
--- Brydge: one-time database setup (schema + products + delivery settings)
+-- Brydge: one-time database setup (schema + products + settings)
 -- Paste this whole file into Supabase → SQL Editor → New query → Run.
 -- Run it ONCE on a fresh project. Running it again fails with
 -- "already exists" errors; that is harmless and means it's already set up.
@@ -227,22 +227,186 @@ create policy "admins manage contact messages" on public.contact_messages
 create policy "admins read admins" on public.admins
   for select using (public.is_admin());
 
+-- ---- migrations/0002_stock.sql
+
+-- Brydge: stock counts (19 Oct 2026).
+-- Owner decision: checkout refuses more boxes than are left, a flavour at 0
+-- shows "Sold out", and cancelling an order puts its boxes back.
+-- `in_stock` stays as a manual "pause sales" switch on top of the count.
+
+alter table public.products
+  add column stock int not null default 0 check (stock >= 0);
+
+-- Admin sees a low-stock warning at or below this many boxes.
+alter table public.settings
+  add column low_stock_at int not null default 10 check (low_stock_at >= 0);
+
+-- ------------------------------------------------------------ place_order
+
+-- Same as 0001, plus: takes each item's boxes off `stock` in the same
+-- transaction, and refuses the whole order if any product doesn't have
+-- enough. Rows are locked in product-id order, so two orders for the same
+-- flavours can't deadlock, and two customers can't both buy the last box.
+create or replace function public.place_order(p_order jsonb, p_items jsonb)
+returns table (reference text, access_token uuid)
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_order public.orders;
+  v_item  jsonb;
+  v_name  text;
+begin
+  for v_item in
+    select i from jsonb_array_elements(p_items) as i order by i->>'product_id'
+  loop
+    update public.products
+       set stock = stock - (v_item->>'quantity')::int
+     where id = (v_item->>'product_id')::uuid
+       and stock >= (v_item->>'quantity')::int
+    returning name into v_name;
+    if v_name is null then
+      -- The server action turns this into "only N left" for the customer.
+      raise exception 'OUT_OF_STOCK:%', v_item->>'product_name' using errcode = 'P0001';
+    end if;
+  end loop;
+
+  insert into public.orders
+    (customer_name, customer_phone, customer_email, city, address, notes,
+     subtotal, delivery_fee, total, currency)
+  values
+    (p_order->>'customer_name', p_order->>'customer_phone', nullif(p_order->>'customer_email', ''),
+     p_order->>'city', p_order->>'address', nullif(p_order->>'notes', ''),
+     (p_order->>'subtotal')::numeric, (p_order->>'delivery_fee')::numeric,
+     (p_order->>'total')::numeric, coalesce(p_order->>'currency', 'USD'))
+  returning * into v_order;
+
+  insert into public.order_items (order_id, product_id, product_name, unit_price, quantity, line_total)
+  select v_order.id, (i->>'product_id')::uuid, i->>'product_name', (i->>'unit_price')::numeric,
+         (i->>'quantity')::int, (i->>'line_total')::numeric
+  from jsonb_array_elements(p_items) as i;
+
+  insert into public.order_events (order_id, to_status, note)
+  values (v_order.id, 'pending', 'Order placed on the website (cash on delivery)');
+
+  return query select v_order.reference, v_order.access_token;
+end;
+$$;
+
+revoke all on function public.place_order(jsonb, jsonb) from public, anon, authenticated;
+grant execute on function public.place_order(jsonb, jsonb) to service_role;
+
+-- ------------------------------------------- restock on cancel / un-cancel
+
+-- Cancelling an order puts its boxes back; moving it out of "cancelled"
+-- takes them again, and fails if they've been sold since.
+create or replace function public.restock_on_status_change()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_item record;
+begin
+  if new.status = 'cancelled' and old.status <> 'cancelled' then
+    update public.products p
+       set stock = p.stock + oi.quantity
+      from public.order_items oi
+     where oi.order_id = new.id and oi.product_id = p.id;
+  elsif old.status = 'cancelled' and new.status <> 'cancelled' then
+    for v_item in
+      select product_id, product_name, quantity from public.order_items
+       where order_id = new.id and product_id is not null
+       order by product_id
+    loop
+      update public.products
+         set stock = stock - v_item.quantity
+       where id = v_item.product_id and stock >= v_item.quantity;
+      if not found then
+        raise exception 'OUT_OF_STOCK:%', v_item.product_name using errcode = 'P0001';
+      end if;
+    end loop;
+  end if;
+  return new;
+end;
+$$;
+
+create trigger orders_restock
+  after update of status on public.orders
+  for each row execute function public.restock_on_status_change();
+
+-- ---- migrations/0003_product_copy.sql
+
+-- Brydge: agreed product copy (owner change list, 14 Oct 2026).
+-- Final names (Crispy Almond, Crispy Strawberry, Crispy Dark Chocolate,
+-- Matcha Coconut), taglines, descriptions, bar weights, nutrition,
+-- ingredients, and a new allergens line. Slugs, prices and stock are left
+-- alone. On a fresh project these updates find no rows and the seed (which
+-- already has this copy) fills the table instead.
+
+alter table public.products
+  add column if not exists allergens text not null default '';
+
+update public.products set
+  name = 'Crispy Almond',
+  tagline = 'Crisp & nutty',
+  description = 'Almond pieces and a light, crispy crunch, with a rich, nutty flavour in every bite.',
+  weight_grams = 45,
+  nutrition = '{"protein":15,"calories":190,"carbs":17,"sugar":4,"fat":8,"fibre":2.6}'::jsonb,
+  ingredients = 'Peanut butter, crushed almonds, milk protein concentrate (MPC), whey protein, sugar-free white chocolate, sugar-free dark chocolate, rice flakes, natural honey, maltitol, soy lecithin, natural almond flavour.',
+  allergens = 'Milk, peanuts, almonds, soy.'
+where slug = 'almond';
+
+update public.products set
+  name = 'Crispy Strawberry',
+  tagline = 'Fruity & vibrant',
+  description = 'Bright strawberry flavour with a light, crispy crunch. A sweet, fruity bite to savour.',
+  weight_grams = 55,
+  nutrition = '{"protein":20,"calories":250,"carbs":25.3,"sugar":4.9,"fat":10,"fibre":2.6}'::jsonb,
+  ingredients = 'Peanut butter, milk protein concentrate (MPC), whey protein, sugar-free white chocolate, sugar-free dark chocolate, rice flakes, natural honey, maltitol, soy lecithin, natural strawberry flavour.',
+  allergens = 'Milk, peanuts, soy.'
+where slug = 'strawberry';
+
+update public.products set
+  name = 'Crispy Dark Chocolate',
+  tagline = 'Rich & indulgent',
+  description = 'Rich dark chocolate flavour with a light, crispy crunch. A satisfying bite for chocolate lovers.',
+  weight_grams = 55,
+  nutrition = '{"protein":20,"calories":254,"carbs":16,"sugar":2.5,"fat":13,"fibre":2.3}'::jsonb,
+  ingredients = 'Peanut butter, milk protein concentrate (MPC), whey protein, sugar-free dark chocolate, rice flakes, natural honey, maltitol, soy lecithin, natural chocolate flavour.',
+  allergens = 'Milk, peanuts, soy.'
+where slug = 'dark-chocolate';
+
+update public.products set
+  name = 'Matcha Coconut',
+  tagline = 'Fresh & balanced',
+  description = 'The delicate flavour of matcha meets mellow coconut sweetness. A distinctive pairing to savour in every bite.',
+  weight_grams = 45,
+  nutrition = '{"protein":15,"calories":199,"carbs":14,"sugar":1.5,"fat":11,"fibre":1.5}'::jsonb,
+  ingredients = 'Peanut butter, milk protein concentrate (MPC), whey protein, sugar-free white chocolate, matcha, coconut oil, allulose, natural coconut flavour.',
+  allergens = 'Milk, peanuts.'
+where slug = 'coconut-matcha';
+
 -- ---- seed.sql
 
 -- Generated by scripts/generate-seed.ts from src/data/products.ts. Don't edit by hand.
--- PLACEHOLDER prices and nutrition until the owner sends the real ones.
+-- PLACEHOLDER prices and starting stock until the owner sends the real ones.
 
 insert into public.products
-  (slug, name, tagline, description, color, ink, price, bars_per_box, weight_grams, nutrition, ingredients, sort_order)
+  (slug, name, tagline, description, color, ink, price, bars_per_box, stock, weight_grams, nutrition, ingredients, allergens, sort_order)
 values
-  ('almond', 'Almond', 'Natural & nutty', 'Roasted almonds folded into a soft, chewy base with a toasted-nut finish. The everyday bar: steady energy that keeps you going between meetings, workouts and everything in between.', '#CEA67D', 'espresso', 30.00, 12, 60, '{"protein":15,"calories":180,"carbs":21,"sugar":3,"fat":8,"fibre":6}'::jsonb, 'Milk protein blend, almonds, almond butter, soluble fibre, cocoa butter, sea salt.', 1),
-  ('strawberry', 'Strawberry', 'Fruity & vibrant', 'Real strawberry pieces in a creamy, bright bar that tastes like dessert and works like fuel. For the afternoon slump, the post-run cool-down, the moment you want something sweet that''s still on plan.', '#A04150', 'cream', 30.00, 12, 60, '{"protein":20,"calories":210,"carbs":22,"sugar":4,"fat":7,"fibre":6}'::jsonb, 'Milk protein blend, freeze-dried strawberries, white chocolate coating, soluble fibre, natural flavouring.', 2),
-  ('dark-chocolate', 'Dark Chocolate', 'Rich & indulgent', 'Deep cocoa, a fudgy middle and dark chocolate chunks. The one you''ll reach for when you''ve earned it, and the one that makes an early start feel less early.', '#556A78', 'cream', 30.00, 12, 60, '{"protein":21,"calories":230,"carbs":20,"sugar":2,"fat":9,"fibre":7}'::jsonb, 'Milk protein blend, dark chocolate (70% cocoa), cocoa powder, soluble fibre, cocoa butter, sea salt.', 3),
-  ('coconut-matcha', 'Coconut Matcha', 'Fresh & balanced', 'Ceremonial-grade matcha meets toasted coconut for a clean, lightly sweet bar with a gentle lift. Calm focus in your bag, wherever the day takes you.', '#9EA488', 'espresso', 30.00, 12, 60, '{"protein":19,"calories":215,"carbs":20,"sugar":3,"fat":9,"fibre":6}'::jsonb, 'Milk protein blend, desiccated coconut, matcha green tea powder, soluble fibre, coconut oil.', 4)
+  ('almond', 'Crispy Almond', 'Crisp & nutty', 'Almond pieces and a light, crispy crunch, with a rich, nutty flavour in every bite.', '#CEA67D', 'espresso', 30.00, 12, 50, 45, '{"protein":15,"calories":190,"carbs":17,"sugar":4,"fat":8,"fibre":2.6}'::jsonb, 'Peanut butter, crushed almonds, milk protein concentrate (MPC), whey protein, sugar-free white chocolate, sugar-free dark chocolate, rice flakes, natural honey, maltitol, soy lecithin, natural almond flavour.', 'Milk, peanuts, almonds, soy.', 1),
+  ('strawberry', 'Crispy Strawberry', 'Fruity & vibrant', 'Bright strawberry flavour with a light, crispy crunch. A sweet, fruity bite to savour.', '#A04150', 'cream', 30.00, 12, 50, 55, '{"protein":20,"calories":250,"carbs":25.3,"sugar":4.9,"fat":10,"fibre":2.6}'::jsonb, 'Peanut butter, milk protein concentrate (MPC), whey protein, sugar-free white chocolate, sugar-free dark chocolate, rice flakes, natural honey, maltitol, soy lecithin, natural strawberry flavour.', 'Milk, peanuts, soy.', 2),
+  ('dark-chocolate', 'Crispy Dark Chocolate', 'Rich & indulgent', 'Rich dark chocolate flavour with a light, crispy crunch. A satisfying bite for chocolate lovers.', '#556A78', 'cream', 30.00, 12, 50, 55, '{"protein":20,"calories":254,"carbs":16,"sugar":2.5,"fat":13,"fibre":2.3}'::jsonb, 'Peanut butter, milk protein concentrate (MPC), whey protein, sugar-free dark chocolate, rice flakes, natural honey, maltitol, soy lecithin, natural chocolate flavour.', 'Milk, peanuts, soy.', 3),
+  ('coconut-matcha', 'Matcha Coconut', 'Fresh & balanced', 'The delicate flavour of matcha meets mellow coconut sweetness. A distinctive pairing to savour in every bite.', '#9EA488', 'espresso', 30.00, 12, 50, 45, '{"protein":15,"calories":199,"carbs":14,"sugar":1.5,"fat":11,"fibre":1.5}'::jsonb, 'Peanut butter, milk protein concentrate (MPC), whey protein, sugar-free white chocolate, matcha, coconut oil, allulose, natural coconut flavour.', 'Milk, peanuts.', 4)
 on conflict (slug) do nothing;
 
-insert into public.settings (id, currency, delivery_fee, free_delivery_over)
-values (1, 'USD', 3.00, 60.00)
+-- Delivery isn't charged through the website (the courier collects it), so
+-- delivery_fee stays at its default of 0.
+insert into public.settings (id, currency, low_stock_at)
+values (1, 'USD', 10)
 on conflict (id) do nothing;
 
 

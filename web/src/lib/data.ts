@@ -2,7 +2,6 @@ import "server-only";
 
 import { DEFAULT_SETTINGS, PRODUCTS, type Nutrition } from "@/data/products";
 import { isSupabaseConfigured } from "@/lib/env";
-import type { DeliverySettings } from "@/lib/pricing";
 import { createClient } from "@/lib/supabase/server";
 
 export type Product = {
@@ -18,13 +17,16 @@ export type Product = {
   weightGrams: number;
   nutrition: Nutrition;
   ingredients: string;
-  inStock: boolean;
+  allergens: string;
+  inStock: boolean; // can be bought right now: sales on and at least one box left
+  salesOn: boolean; // the admin's manual switch (`in_stock` column)
+  stock: number; // boxes left
   active: boolean;
   sortOrder: number;
 };
 
 // What the browser needs for the cart and product cards.
-export type ProductSummary = Pick<Product, "slug" | "name" | "tagline" | "color" | "ink" | "price" | "barsPerBox" | "inStock"> & { protein: number };
+export type ProductSummary = Pick<Product, "slug" | "name" | "tagline" | "color" | "ink" | "price" | "barsPerBox" | "weightGrams" | "inStock" | "stock"> & { protein: number };
 
 export type ProductRow = {
   id: string;
@@ -39,13 +41,15 @@ export type ProductRow = {
   weight_grams: number;
   nutrition: Partial<Nutrition> | null;
   ingredients: string;
+  allergens: string | null; // added in migration 0003
   in_stock: boolean;
+  stock: number;
   active: boolean;
   sort_order: number;
 };
 
 const seedProducts = (): Product[] =>
-  PRODUCTS.map((p) => ({ ...p, id: null, inStock: true, active: true }));
+  PRODUCTS.map((p) => ({ ...p, id: null, inStock: p.stock > 0, salesOn: true, active: true }));
 
 export const fromRow = (r: ProductRow): Product => {
   const seed = PRODUCTS.find((p) => p.slug === r.slug);
@@ -62,7 +66,10 @@ export const fromRow = (r: ProductRow): Product => {
     weightGrams: r.weight_grams,
     nutrition: { ...(seed?.nutrition ?? { protein: 0, calories: 0, carbs: 0, sugar: 0, fat: 0, fibre: 0 }), ...r.nutrition },
     ingredients: r.ingredients,
-    inStock: r.in_stock,
+    allergens: r.allergens ?? seed?.allergens ?? "",
+    inStock: r.in_stock && r.stock > 0,
+    salesOn: r.in_stock,
+    stock: r.stock,
     active: r.active,
     sortOrder: r.sort_order,
   };
@@ -76,7 +83,9 @@ export const toSummary = (p: Product): ProductSummary => ({
   ink: p.ink,
   price: p.price,
   barsPerBox: p.barsPerBox,
+  weightGrams: p.weightGrams,
   inStock: p.inStock,
+  stock: p.stock,
   protein: p.nutrition.protein,
 });
 
@@ -96,14 +105,15 @@ export async function getProduct(slug: string): Promise<Product | null> {
   return data ? fromRow(data as ProductRow) : null;
 }
 
-export async function getSettings(): Promise<DeliverySettings> {
+export type ShopSettings = { currency: string; lowStockAt: number };
+
+export async function getSettings(): Promise<ShopSettings> {
   if (!isSupabaseConfigured) return DEFAULT_SETTINGS;
   const supabase = await createClient();
   const { data, error } = await supabase.from("settings").select("*").eq("id", 1).maybeSingle();
   if (error || !data) return DEFAULT_SETTINGS;
   return {
     currency: data.currency,
-    deliveryFee: Number(data.delivery_fee),
-    freeDeliveryOver: data.free_delivery_over === null ? null : Number(data.free_delivery_over),
+    lowStockAt: data.low_stock_at ?? DEFAULT_SETTINGS.lowStockAt,
   };
 }

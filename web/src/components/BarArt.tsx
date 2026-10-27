@@ -87,7 +87,8 @@ export function BarArt({ name, color, ink, protein = 20, className }: Props) {
       <text x="54" y="92" fill={inkHex} opacity="0.8" style={{ fontFamily: "var(--font-montserrat)", fontWeight: 700, fontSize: 9, letterSpacing: "0.32em" }}>
         BUILT FOR YOU
       </text>
-      <text x="52" y="118" fill={inkHex} style={{ fontFamily: "var(--font-montserrat)", fontWeight: 800, fontSize: 15, letterSpacing: "0.12em" }}>
+      {/* Long names ("Crispy Dark Chocolate") step down a size so they clear the protein badge. */}
+      <text x="52" y="118" fill={inkHex} style={{ fontFamily: "var(--font-montserrat)", fontWeight: 800, fontSize: name.length > 16 ? 12 : 15, letterSpacing: "0.12em" }}>
         {name.toUpperCase()}
       </text>
 

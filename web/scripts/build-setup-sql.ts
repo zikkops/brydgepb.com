@@ -7,7 +7,7 @@ const dir = new URL("../supabase/", import.meta.url);
 const migrations = readdirSync(new URL("migrations/", dir)).filter((f) => f.endsWith(".sql")).sort();
 
 const header = `-- =====================================================================
--- Brydge: one-time database setup (schema + products + delivery settings)
+-- Brydge: one-time database setup (schema + products + settings)
 -- Paste this whole file into Supabase → SQL Editor → New query → Run.
 -- Run it ONCE on a fresh project. Running it again fails with
 -- "already exists" errors; that is harmless and means it's already set up.

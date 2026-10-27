@@ -9,7 +9,7 @@ const dmSans = DM_Sans({ variable: "--font-dm-sans", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: { default: "Brydge — Built for you", template: "%s · Brydge" },
-  description: "Protein bars built for real days. Four flavours: Almond, Strawberry, Dark Chocolate and Coconut Matcha. Cash on delivery.",
+  description: "Protein bars that bring together great taste and balanced nutrition. Four flavours: Crispy Almond, Crispy Strawberry, Crispy Dark Chocolate and Matcha Coconut.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

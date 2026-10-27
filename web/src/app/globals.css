@@ -87,9 +87,10 @@ body {
     text-transform: uppercase;
     transition:
       transform 0.2s ease,
-      background-color 0.2s ease,
-      color 0.2s ease,
-      box-shadow 0.2s ease;
+      background-color 0.25s ease,
+      border-color 0.25s ease,
+      color 0.25s ease,
+      box-shadow 0.25s ease;
   }
   .btn:hover {
     transform: translateY(-2px);
@@ -105,11 +106,34 @@ body {
     background: var(--espresso);
     color: var(--cream);
   }
+  /* Hover: dark buttons warm up to Strawberry. */
   .btn-dark:hover {
-    box-shadow: 0 10px 24px -10px rgb(57 37 25 / 0.6);
+    background: var(--strawberry);
+    color: var(--paper);
+    box-shadow: 0 10px 24px -10px rgb(160 65 80 / 0.7);
   }
   .btn-outline {
     border: 2px solid currentColor;
+  }
+  /* Hover: outline buttons fill with Espresso. */
+  .btn-outline:hover {
+    background: var(--espresso);
+    border-color: var(--espresso);
+    color: var(--cream);
+  }
+  /* Flavour-coloured buttons: set --btn-bg / --btn-fg inline; hover swaps
+     them, with a ring so the button keeps its shape on a same-colour section. */
+  .btn-ink {
+    background: var(--btn-bg);
+    color: var(--btn-fg);
+    box-shadow: inset 0 0 0 2px var(--btn-bg);
+  }
+  .btn-ink:hover {
+    background: var(--btn-fg);
+    color: var(--btn-bg);
+    box-shadow:
+      inset 0 0 0 2px var(--btn-bg),
+      0 10px 24px -10px rgb(0 0 0 / 0.45);
   }
 
   .field {

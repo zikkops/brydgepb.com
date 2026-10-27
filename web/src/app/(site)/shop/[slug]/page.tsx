@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BarArt, INK } from "@/components/BarArt";
+import { INK } from "@/components/BarArt";
+import { ProductPhoto } from "@/components/ProductPhoto";
+import { BoxDiscountsInline } from "@/components/BoxDiscounts";
 import { ProductBuy } from "@/components/ProductBuy";
 import { ProductHero } from "@/components/ProductHero";
 import { Reveal } from "@/components/Reveal";
@@ -35,11 +37,12 @@ export default async function ProductPage({ params }: PageProps<"/shop/[slug]">)
             <p className="display mt-8 text-4xl">
               {formatMoney(product.price, settings.currency)}
               <span className="ml-3 align-middle font-sans text-sm font-normal normal-case tracking-normal opacity-80">
-                box of {product.barsPerBox} × {product.weightGrams}g bars
+                Box of {product.barsPerBox} × {product.weightGrams}g bars
               </span>
             </p>
-            <ProductBuy slug={product.slug} inStock={product.inStock} color={product.color} ink={product.ink} />
-            <p className="mt-4 text-sm opacity-80">Cash on delivery · We call to confirm every order</p>
+            <ProductBuy slug={product.slug} inStock={product.inStock} stock={product.stock} color={product.color} ink={product.ink} />
+            <BoxDiscountsInline price={product.price} currency={settings.currency} />
+            <p className="mt-4 text-sm opacity-80">Pay online or in cash on delivery</p>
           </div>
         </div>
       </section>
@@ -49,15 +52,14 @@ export default async function ProductPage({ params }: PageProps<"/shop/[slug]">)
           <p className="eyebrow text-espresso-soft">Per {product.weightGrams}g bar</p>
           <h2 id="nutrition-title" className="display mt-4 text-5xl">What&apos;s inside</h2>
           <p className="mt-6 text-espresso-soft">{product.ingredients}</p>
-          {/* PLACEHOLDER nutrition facts (src/data/products.ts) until the owner confirms them */}
-          <p className="mt-4 text-xs text-espresso-soft">Nutrition values shown are indicative.</p>
+          {product.allergens && <p className="mt-4 font-semibold">Contains: {product.allergens}</p>}
         </div>
         <Reveal as="dl" className="grid grid-cols-2 gap-4 sm:grid-cols-3" stagger={0.06}>
           {[
             ["Protein", `${n.protein}g`],
             ["Calories", `${n.calories}`],
-            ["Carbs", `${n.carbs}g`],
-            ["Sugar", `${n.sugar}g`],
+            ["Carbohydrates", `${n.carbs}g`],
+            ["Total sugars", `${n.sugar}g`],
             ["Fat", `${n.fat}g`],
             ["Fibre", `${n.fibre}g`],
           ].map(([k, v], i) => (
@@ -87,7 +89,7 @@ export default async function ProductPage({ params }: PageProps<"/shop/[slug]">)
                 <p className="eyebrow opacity-80">{o.tagline}</p>
                 <p className="display mt-2 text-3xl">{o.name}</p>
                 <div className="mt-6 -rotate-3 transition-transform duration-500 group-hover:rotate-0">
-                  <BarArt name={o.name} color={o.color} ink={o.ink} protein={o.nutrition.protein} className="w-full" />
+                  <ProductPhoto slug={o.slug} name={o.name} color={o.color} ink={o.ink} protein={o.nutrition.protein} sizes="(min-width: 640px) 30vw, 90vw" />
                 </div>
               </Link>
             ))}

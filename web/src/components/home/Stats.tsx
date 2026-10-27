@@ -3,12 +3,13 @@
 import { useRef } from "react";
 import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
 
-// PLACEHOLDER figures until the real nutrition facts are confirmed.
-const STATS = [
-  { value: 15, suffix: "g+", label: "Protein in every bar", note: "Up to 21g in Dark Chocolate" },
-  { value: 3, suffix: "g", label: "Sugar or less", prefix: "≤", note: "Sweet, without the crash" },
-  { value: 4, suffix: "", label: "Honest flavours", note: "Almond to Coconut Matcha" },
-  { value: 12, suffix: "", label: "Bars in every box", note: "Two weeks of weekday fuel" },
+// Figures from the owner's agreed change list (14 Oct 2026). Single numbers
+// count up as they scroll in; ranges are shown as they are.
+const STATS: { value: number | string; suffix: string; label: string; note: string }[] = [
+  { value: "15–20", suffix: "g", label: "Protein per bar", note: "Across our four flavours" },
+  { value: 4, suffix: "", label: "Distinct flavours", note: "Find your favourite" },
+  { value: 12, suffix: "", label: "Bars per box", note: "Individually wrapped, ready to enjoy" },
+  { value: "45–55", suffix: "g", label: "Bar size by flavour", note: "45g Almond and Matcha Coconut; 55g Strawberry and Dark Chocolate" },
 ];
 
 export function Stats() {
@@ -53,18 +54,17 @@ export function Stats() {
         <div className="max-w-2xl">
           <p className="eyebrow text-espresso-soft">Why Brydge</p>
           <h2 id="why-title" className="display mt-4 text-5xl sm:text-7xl">
-            Real fuel.
+            Great taste.
             <br />
-            <span className="text-strawberry">No drama.</span>
+            <span className="text-strawberry">Balanced nutrition.</span>
           </h2>
         </div>
         <ul className="mt-16 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           {STATS.map((s) => (
             <li key={s.label} data-stat>
               <span data-stat-line className="block h-1 w-full bg-espresso" />
-              <p className="display mt-6 text-7xl normal-case sm:text-8xl">
-                {s.prefix}
-                <span data-count>{s.value}</span>
+              <p className="display mt-6 whitespace-nowrap text-6xl normal-case sm:text-7xl">
+                {typeof s.value === "number" ? <span data-count>{s.value}</span> : s.value}
                 {s.suffix}
               </p>
               <p className="mt-3 font-display text-sm font-extrabold uppercase tracking-widest">{s.label}</p>

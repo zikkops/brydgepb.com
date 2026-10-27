@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { StatusBadge } from "./StatusBadge";
 import { requireAdmin } from "@/lib/auth";
+import { getSettings } from "@/lib/data";
 import { ORDER_STATUSES, STATUS_LABELS, type OrderStatus } from "@/lib/orders";
 import { formatMoney } from "@/lib/pricing";
 import { createClient } from "@/lib/supabase/server";
@@ -32,7 +33,12 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
     .limit(200);
   if (status) query = query.eq("status", status);
   if (q) query = query.or(`reference.ilike.%${q}%,customer_name.ilike.%${q}%,customer_phone.ilike.%${q}%`);
-  const [{ data, error }, { data: allStatuses }] = await Promise.all([query, supabase.from("orders").select("status")]);
+  const settings = await getSettings();
+  const [{ data, error }, { data: allStatuses }, { data: lowStock }] = await Promise.all([
+    query,
+    supabase.from("orders").select("status"),
+    supabase.from("products").select("name, stock").eq("active", true).lte("stock", settings.lowStockAt).order("stock"),
+  ]);
   const orders = (data ?? []) as OrderRow[];
 
   const counts = Object.fromEntries(ORDER_STATUSES.map((s) => [s, 0])) as Record<OrderStatus, number>;
@@ -57,6 +63,14 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
           <button className="btn btn-dark !min-h-10">Search</button>
         </form>
       </div>
+
+      {lowStock && lowStock.length > 0 && (
+        <p className="mt-6 rounded-2xl bg-almond px-4 py-3 text-sm">
+          <strong>Low stock:</strong>{" "}
+          {(lowStock as { name: string; stock: number }[]).map((p) => `${p.name} (${p.stock === 0 ? "sold out" : `${p.stock} left`})`).join(", ")}.{" "}
+          <Link href="/admin/products" className="underline underline-offset-4">Update stock</Link>
+        </p>
+      )}
 
       <nav className="mt-6 flex flex-wrap gap-2" aria-label="Filter by status">
         <Link href={href(null)} className={tab(null)}>All</Link>

@@ -9,6 +9,7 @@ type Editable = {
   tagline: string;
   description: string;
   price: number;
+  stock: number;
   sortOrder: number;
   inStock: boolean;
   active: boolean;
@@ -37,12 +38,16 @@ export function ProductEditor({ product: p }: { product: Editable }) {
         <input id={id("price")} name="price" type="number" min="0" step="0.01" defaultValue={p.price} required className="field" />
       </div>
       <div>
+        <label htmlFor={id("stock")} className="label">Boxes in stock</label>
+        <input id={id("stock")} name="stock" type="number" min="0" step="1" defaultValue={p.stock} required className="field" />
+      </div>
+      <div>
         <label htmlFor={id("sort")} className="label">Order on the shop</label>
         <input id={id("sort")} name="sort_order" type="number" step="1" defaultValue={p.sortOrder} className="field" />
       </div>
       <div className="flex flex-wrap items-center gap-6 sm:col-span-2">
         <label className="flex items-center gap-2 text-sm font-semibold">
-          <input type="checkbox" name="in_stock" defaultChecked={p.inStock} className="size-5 accent-espresso" /> In stock
+          <input type="checkbox" name="in_stock" defaultChecked={p.inStock} className="size-5 accent-espresso" /> On sale
         </label>
         <label className="flex items-center gap-2 text-sm font-semibold">
           <input type="checkbox" name="active" defaultChecked={p.active} className="size-5 accent-espresso" /> Visible on the site

@@ -11,7 +11,7 @@ export default async function CheckoutPage() {
       <p className="eyebrow text-espresso-soft">Cash on delivery</p>
       <h1 className="display mt-3 text-6xl sm:text-7xl">Checkout</h1>
       <div className="mt-10">
-        <CheckoutForm products={products.map(toSummary)} settings={settings} />
+        <CheckoutForm products={products.map(toSummary)} currency={settings.currency} />
       </div>
     </div>
   );

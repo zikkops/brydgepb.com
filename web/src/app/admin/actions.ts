@@ -21,7 +21,15 @@ export async function updateOrderStatus(formData: FormData) {
   if (!current) return;
 
   if (current.status !== status) {
-    await supabase.from("orders").update({ status }).eq("id", orderId);
+    // A trigger moves stock: cancelling puts the boxes back, un-cancelling
+    // takes them again and fails if they've been sold since.
+    const { error } = await supabase.from("orders").update({ status }).eq("id", orderId);
+    if (error) {
+      const msg = error.message.startsWith("OUT_OF_STOCK:")
+        ? `Not enough ${error.message.slice("OUT_OF_STOCK:".length)} left to reopen this order. Add stock in Products first.`
+        : `Status not saved: ${error.message}`;
+      redirect(`/admin/orders/${orderId}?error=${encodeURIComponent(msg)}`);
+    }
   }
   if (current.status !== status || note) {
     await supabase.from("order_events").insert({
@@ -42,10 +50,12 @@ export async function updateProduct(_prev: string, formData: FormData): Promise<
   const tagline = String(formData.get("tagline") ?? "").trim().slice(0, 100);
   const description = String(formData.get("description") ?? "").trim().slice(0, 2000);
   const price = Number(formData.get("price"));
+  const stock = Number(formData.get("stock"));
   const sortOrder = Math.floor(Number(formData.get("sort_order")));
   if (!name) return "Name is required.";
   if (!Number.isFinite(price) || price < 0 || price > 10000) return "Price must be a number from 0 to 10,000.";
   if (!Number.isFinite(sortOrder)) return "Order must be a number.";
+  if (!Number.isInteger(stock) || stock < 0 || stock > 100000) return "Stock must be a whole number of boxes, 0 or more.";
 
   const supabase = await createClient();
   const { error } = await supabase
@@ -56,6 +66,7 @@ export async function updateProduct(_prev: string, formData: FormData): Promise<
       description,
       price: Math.round(price * 100) / 100,
       sort_order: sortOrder,
+      stock,
       in_stock: formData.get("in_stock") === "on",
       active: formData.get("active") === "on",
     })
@@ -67,20 +78,18 @@ export async function updateProduct(_prev: string, formData: FormData): Promise<
 
 export async function saveSettings(_prev: string, formData: FormData): Promise<string> {
   const admin = await requireAdmin();
-  const fee = Number(formData.get("delivery_fee"));
-  const freeRaw = String(formData.get("free_delivery_over") ?? "").trim();
-  const free = freeRaw === "" ? null : Number(freeRaw);
-  if (!Number.isFinite(fee) || fee < 0) return "Delivery fee must be 0 or more.";
-  if (free !== null && (!Number.isFinite(free) || free < 0)) return "Free delivery threshold must be 0 or more, or empty for never.";
+  const lowStockAt = Number(formData.get("low_stock_at"));
+  if (!Number.isInteger(lowStockAt) || lowStockAt < 0) return "Low-stock warning must be a whole number, 0 or more.";
 
   const supabase = await createClient();
   const { error } = await supabase
     .from("settings")
-    .update({ delivery_fee: fee, free_delivery_over: free, updated_by: admin.id })
+    .update({ low_stock_at: lowStockAt, updated_by: admin.id })
     .eq("id", 1);
   if (error) return `Save failed: ${error.message}`;
   revalidatePath("/", "layout");
-  return "Delivery settings saved.";
+  revalidatePath("/admin", "layout");
+  return "Settings saved.";
 }
 
 export async function setMessageHandled(formData: FormData) {

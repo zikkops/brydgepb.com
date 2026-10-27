@@ -101,7 +101,18 @@ plus `cancelled` (admin only).
 
 ---
 
-## Current state (24 Sep 2026, end of session)
+## Current state (19 Oct 2026)
+
+- **Connected to Supabase** (project `brydge`). Tested end to end on localhost against the real database:
+  checkout created BRY-000001 (2 Almond + 1 Dark Chocolate, $90, free delivery) and took the boxes off stock;
+  cancel put them back, un-cancel took them again, un-cancel with too little stock was refused with nothing changed;
+  an oversell through `place_order` was refused and rolled back; the cart blocks a line above stock;
+  the contact form saved a message; the confirmation page 404s with a wrong token; the public key can't read
+  orders or call `place_order`. BRY-000001 and the "TEST Contact" message are test data (left in, cancelled / unhandled).
+- ⚠️ **No admin user yet**, so `/admin` has still never been opened against the database.
+- ⚠️ New-order emails are built but off until a Resend key is added.
+
+## Earlier state (24 Sep 2026)
 
 - Whole site + admin built in `web/`. `npm run lint`, `npm test` (9/9) and `npm run build` pass.
 - Checked in Chrome at 1440px and 390px: every public page, no JS errors, no sideways scroll.
@@ -163,7 +174,9 @@ plus `cancelled` (admin only).
 
 ## Phase 4: Go live (blocked on the owner)
 
-- [ ] **P4.1 (owner) Create the Supabase project**, fill in `web/.env.local`
+- [ ] **P4.1 (owner) Create the Supabase project**
+  *19 Oct 2026: project `brydge` created (ref `lbelskoelnrmyhwgntcn`, West EU / Ireland, free plan, same org as Tailored Times). `setup.sql` run (both migrations + seed: 4 products, 50 boxes each). New publishable + secret API keys created and written to `web/.env.local` (git-ignored). **Left for the owner:** create the first admin user (see "Admin access" below); this task closes once someone has signed in to `/admin`.*
+  Original task:, fill in `web/.env.local`
   (see `.env.example`), run `supabase/setup.sql`, create the first admin user.
   Until then the shop shows the seed products and checkout says "isn't connected yet".
 - [ ] **P4.2 (owner) Real content:** product photos, prices, nutrition facts,
@@ -171,14 +184,20 @@ plus `cancelled` (admin only).
   `PLACEHOLDER` in the code (`grep -r PLACEHOLDER web/src`).
   *29 Sep 2026: first real wrapper received (Crispy Almond: 15g protein, 180 cal). Almond protein/calories set from it; a Higgsfield product shot of it (`web/src/assets/hero-almond.webp`) replaces the SVG bar fan in the home hero. Other three flavours still PLACEHOLDER.*
   *30 Sep 2026: desktop hero (1024px and up) plays a 5s Higgsfield video of the same shot, almonds dropping onto the slab, played once and held on its last frame (`web/public/video/hero-almond.mp4`); phones and reduced-motion visitors keep the still and never download the video.*
+  *24 Oct 2026: owner's three change lists (About, Home + product pages, Shop; dated 14 Oct 2026, in `Downloads/protine`) applied. Final names (Crispy Almond, Crispy Strawberry, Crispy Dark Chocolate, Matcha Coconut; slugs unchanged), taglines, descriptions, bar weights (45g / 55g), nutrition, ingredients and a new "Contains:" allergen line; "fuel" removed everywhere; SIMPLICITY · BALANCE · SATISFACTION; new About story, promises and steps; @brydge.lb. **Box discount** across flavours (`BOX_DISCOUNTS` in `src/lib/pricing.ts`: example $30/$29/$28/$27, PLACEHOLDER) shown on Home, Shop, product pages and in the cart with savings, and charged at checkout. **Delivery is no longer charged by the website** (courier collects it); the delivery-fee settings were removed from admin. Database: `migrations/0003_product_copy.sql` (adds `allergens`, updates the 4 product rows) **must be run in the Supabase SQL editor**, or the live site keeps the old names. Still waiting on the owner: final product images, certifications to link from the product pages, final prices, phone and email, and confirming the "fibre / energy lasts past lunchtime" step on About.*
+  *⚠️ The copy now says customers can pay online, but checkout still only offers cash on delivery (Phase 5 "Online payment" not built).*
+  *27 Oct 2026: owner sent real wrapper photos of all four flavours. Cut out of their cream backdrop (`web/src/assets/products/*.webp`, ~65 KB each) and shown everywhere the SVG bar was: shop cards, product pages, flavour switcher, About, cart and admin, via `components/ProductPhoto.tsx` (falls back to the SVG for a product without a photo). Wrappers match the nutrition already on the site (Almond 15g/190, Strawberry 20g/250, Dark Chocolate 20g/254, Matcha Coconut 15g/199). The home hero keeps its Higgsfield almond shot/video.* *Same day: replaced with the owner's own transparent cut-outs (Downloads/"protine images"), cleaner than the cut-outs made from the photos; trimmed and stray specks removed. Same file names, no code change.*
+  *27 Oct 2026: home flavour switcher now floats real ingredient photos instead of drawn shapes (`components/home/ingredientPhotos.ts`, `web/src/assets/ingredients/`). Almonds: Wikimedia Commons "Blanched Almonds.png" (public domain), split into single nuts. Strawberries: Commons "Two strawberries.png" (public domain) + "Strawberry (transparent background).png" (CC0). Chocolate: Commons "Righteously Raw chocolate.jpg" (CC0). Coconut: "Kokosnuss-Coconut.jpg" (public domain). Matcha bowl + tea leaves: "Matcha layout with leaf, tea, and powder.jpg" (CC0). Backgrounds removed locally; no attribution needed. Product pages use the same photos. Same day: all buttons got hover colours (dark → Strawberry, outline → Espresso fill, flavour buttons swap their two colours via `.btn-ink`).*
+  *27 Oct 2026: real contact details in `src/data/products.ts` CONTACT: +961 79 392 092 (also used for WhatsApp links; confirm it's on WhatsApp), admin@brydgepb.com. Still PLACEHOLDER: prices and starting stock.*
 - [ ] **P4.3 New-order notification** (email via Resend or WhatsApp). Until then
   the team checks `/admin`.
+  *19 Oct 2026: owner chose email via Resend. Built (`src/lib/notify.ts`, sent after the response so it can't slow or fail an order): items, total to collect, customer, address, notes, a link to the order in `/admin`, and a low-stock line. **Off until** `RESEND_API_KEY` and `NOTIFY_EMAIL_TO` are set in `.env.local` (owner: create a resend.com account and API key). Not yet sent for real.*
 - [ ] **P4.4 Hosting** (Vercel, root directory `web`) and domain. Only when asked.
 
 ## Phase 5: Later (version 2+)
 
 - [ ] Online payment (card / Whish / OMT); `payment_method` column is already there.
-- [ ] Stock counts that go down with each order, low-stock warning in admin.
+- [x] Stock counts that go down with each order, low-stock warning in admin. *Done 19 Oct 2026 (brought forward from v2, owner's choice "block + auto sold out"): `migrations/0002_stock.sql`. `place_order` takes boxes off stock in the same transaction and refuses the whole order if any flavour is short; cancelling puts boxes back, un-cancelling takes them again (trigger `orders_restock`, refuses if sold since). Shop shows "N left" at 5 or fewer and "Sold out" at 0; steppers stop at what's left; cart blocks checkout on a short line. Admin: "Boxes in stock" per product, "Low-stock warning at" in Settings (default 10), banner on the orders page. Starting stock 50 per flavour is PLACEHOLDER.*
 - [ ] Pack sizes (single bar, box of 6, box of 12) and a mixed "variety box".
 - [ ] Discount codes.
 - [ ] Customer order tracking page by phone + reference.

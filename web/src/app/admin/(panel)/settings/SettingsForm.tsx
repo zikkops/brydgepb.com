@@ -3,18 +3,14 @@
 import { useActionState } from "react";
 import { saveSettings } from "@/app/admin/actions";
 
-export function SettingsForm({ deliveryFee, freeDeliveryOver }: { deliveryFee: number; freeDeliveryOver: number | null }) {
+export function SettingsForm({ lowStockAt }: { lowStockAt: number }) {
   const [message, action, pending] = useActionState(saveSettings, "");
   return (
     <form action={action} className="space-y-4">
       <div>
-        <label htmlFor="delivery_fee" className="label">Delivery fee (USD)</label>
-        <input id="delivery_fee" name="delivery_fee" type="number" min="0" step="0.01" defaultValue={deliveryFee} required className="field" />
-      </div>
-      <div>
-        <label htmlFor="free_delivery_over" className="label">Free delivery from (USD)</label>
-        <input id="free_delivery_over" name="free_delivery_over" type="number" min="0" step="0.01" defaultValue={freeDeliveryOver ?? ""} className="field" />
-        <p className="mt-1 text-xs text-espresso-soft">Leave empty to always charge delivery.</p>
+        <label htmlFor="low_stock_at" className="label">Low-stock warning at (boxes)</label>
+        <input id="low_stock_at" name="low_stock_at" type="number" min="0" step="1" defaultValue={lowStockAt} required className="field" />
+        <p className="mt-1 text-xs text-espresso-soft">Orders page and new-order emails flag a flavour at or below this.</p>
       </div>
       <button disabled={pending} className="btn btn-dark">{pending ? "Saving…" : "Save"}</button>
       {message && <p role="status" className="text-sm font-semibold">{message}</p>}

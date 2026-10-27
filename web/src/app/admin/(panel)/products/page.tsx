@@ -1,5 +1,5 @@
 import { ProductEditor } from "./ProductEditor";
-import { BarArt } from "@/components/BarArt";
+import { ProductPhoto } from "@/components/ProductPhoto";
 import { requireAdmin } from "@/lib/auth";
 import { fromRow, type ProductRow } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
@@ -19,7 +19,7 @@ export default async function AdminProductsPage() {
         {products.map((p) => (
           <section key={p.id} className="grid gap-6 rounded-3xl bg-paper p-6 md:grid-cols-[200px_1fr]">
             <div className="flex items-center rounded-2xl p-3" style={{ background: p.color }}>
-              <BarArt name={p.name} color={p.color} ink={p.ink} protein={p.nutrition.protein} className="w-full" />
+              <ProductPhoto slug={p.slug} name={p.name} color={p.color} ink={p.ink} protein={p.nutrition.protein} sizes="200px" />
             </div>
             <ProductEditor
               product={{
@@ -28,8 +28,9 @@ export default async function AdminProductsPage() {
                 tagline: p.tagline,
                 description: p.description,
                 price: p.price,
+                stock: p.stock,
                 sortOrder: p.sortOrder,
-                inStock: p.inStock,
+                inStock: p.salesOn,
                 active: p.active,
               }}
             />

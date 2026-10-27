@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useRef } from "react";
 import { AddToCartButton } from "@/components/AddToCartButton";
-import { BarArt, INK } from "@/components/BarArt";
+import { INK } from "@/components/BarArt";
+import { ProductPhoto } from "@/components/ProductPhoto";
 import type { ProductSummary } from "@/lib/data";
 import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
 import { formatMoney } from "@/lib/pricing";
@@ -55,26 +56,30 @@ export function ProductCard({ product: p, protein, currency }: { product: Produc
       >
         <div className="flex items-start justify-between gap-3">
           <p className="eyebrow opacity-80">{p.tagline}</p>
-          {!p.inStock && <span className="rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-widest" style={{ background: ink, color: p.color }}>Sold out</span>}
+          {(!p.inStock || p.stock <= 5) && (
+            <span className="whitespace-nowrap rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-widest" style={{ background: ink, color: p.color }}>
+              {p.inStock ? `${p.stock} left` : "Sold out"}
+            </span>
+          )}
         </div>
         <Link href={`/shop/${p.slug}`} className="mt-2 block after:absolute after:inset-0 after:content-['']">
           <h3 className="display text-[clamp(1.5rem,12.5cqi,2.4rem)]">{p.name}</h3>
         </Link>
         <div data-card-bar className="relative my-8 -rotate-6 drop-shadow-[0_20px_22px_rgba(0,0,0,0.3)]">
-          <BarArt name={p.name} color={p.color} ink={p.ink} protein={protein} className="w-full" />
+          <ProductPhoto slug={p.slug} name={p.name} color={p.color} ink={p.ink} protein={protein} sizes="(min-width: 1024px) 22vw, (min-width: 640px) 45vw, 90vw" />
         </div>
-        <div className="mt-auto flex items-end justify-between gap-3">
+        <div className="mt-auto flex flex-col gap-4">
           <div>
             <p className="display text-3xl">{formatMoney(p.price, currency)}</p>
-            <p className="text-xs opacity-75">Box of {p.barsPerBox} bars</p>
+            <p className="text-xs opacity-75">Box of {p.barsPerBox} × {p.weightGrams}g bars</p>
           </div>
           <AddToCartButton
             slug={p.slug}
             inStock={p.inStock}
-            className="btn relative z-10 !px-5"
-            style={{ background: ink, color: p.color }}
+            className="btn btn-ink relative z-10 w-full"
+            style={{ "--btn-bg": ink, "--btn-fg": p.color } as React.CSSProperties}
           >
-            Add
+            Add to cart
           </AddToCartButton>
         </div>
       </article>

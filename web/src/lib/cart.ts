@@ -86,6 +86,10 @@ export const cart = {
   },
 };
 
+// A line can be checked out only if the product is on sale and enough boxes are left.
+export const lineProblem = (p: { inStock: boolean; stock: number; name: string }, quantity: number) =>
+  !p.inStock ? "Sold out: remove it to check out." : quantity > p.stock ? `Only ${p.stock} left: lower the quantity.` : null;
+
 export function useCart() {
   const raw = useSyncExternalStore(subscribe, getSnapshot, () => "[]");
   const items = useMemo(() => parse(raw), [raw]);

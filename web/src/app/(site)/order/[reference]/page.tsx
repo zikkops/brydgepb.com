@@ -47,14 +47,14 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/or
         </ul>
         <dl className="mt-4 space-y-2 border-t border-line pt-4 text-sm">
           <div className="flex justify-between"><dt>Subtotal</dt><dd>{money(order.subtotal)}</dd></div>
-          <div className="flex justify-between"><dt>Delivery</dt><dd>{Number(order.delivery_fee) === 0 ? "Free" : money(order.delivery_fee)}</dd></div>
+          {Number(order.delivery_fee) > 0 && <div className="flex justify-between"><dt>Delivery</dt><dd>{money(order.delivery_fee)}</dd></div>}
           <div className="flex items-baseline justify-between pt-2">
             <dt className="font-display font-extrabold uppercase tracking-widest">To pay in cash</dt>
             <dd className="display text-3xl">{money(order.total)}</dd>
           </div>
         </dl>
         <p className="mt-6 text-sm text-espresso-soft">
-          Delivering to {order.address}, {order.city}.
+          Delivering to {order.address}, {order.city}. The delivery fee is paid separately to the courier.
         </p>
       </section>
 

@@ -2,9 +2,9 @@
 // This is the seed for the `products` table (npm run db:seed-sql) and what the
 // shop shows until Supabase is connected.
 //
-// PLACEHOLDER: prices, taglines, descriptions and nutrition numbers are made
-// up until the owner sends the real ones (UPGRADE.md P4.2). The one exception:
-// Almond's protein (15g) and calories (180) come from the real wrapper.
+// Names, taglines, descriptions, bar weights, ingredients, allergens and
+// nutrition come from the owner's agreed change list (14 Oct 2026).
+// PLACEHOLDER: prices (pending the manufacturer) and starting stock.
 
 export type Nutrition = {
   protein: number; // grams per bar
@@ -24,87 +24,93 @@ export type ProductSeed = {
   ink: "espresso" | "cream"; // readable text colour on top of `color`
   price: number; // per box, in USD
   barsPerBox: number;
+  stock: number; // boxes on hand when the database is first set up
   weightGrams: number; // per bar
   nutrition: Nutrition;
   ingredients: string;
+  allergens: string; // shown as "Contains: …" under the ingredients
   sortOrder: number;
 };
 
 export const PRODUCTS: ProductSeed[] = [
   {
     slug: "almond",
-    name: "Almond",
-    tagline: "Natural & nutty",
-    description:
-      "Roasted almonds folded into a soft, chewy base with a toasted-nut finish. The everyday bar: steady energy that keeps you going between meetings, workouts and everything in between.",
+    name: "Crispy Almond",
+    tagline: "Crisp & nutty",
+    description: "Almond pieces and a light, crispy crunch, with a rich, nutty flavour in every bite.",
     color: "#CEA67D",
     ink: "espresso",
     price: 30,
     barsPerBox: 12,
-    weightGrams: 60,
-    nutrition: { protein: 15, calories: 180, carbs: 21, sugar: 3, fat: 8, fibre: 6 },
-    ingredients: "Milk protein blend, almonds, almond butter, soluble fibre, cocoa butter, sea salt.",
+    stock: 50, // PLACEHOLDER starting stock
+    weightGrams: 45,
+    nutrition: { protein: 15, calories: 190, carbs: 17, sugar: 4, fat: 8, fibre: 2.6 },
+    ingredients: "Peanut butter, crushed almonds, milk protein concentrate (MPC), whey protein, sugar-free white chocolate, sugar-free dark chocolate, rice flakes, natural honey, maltitol, soy lecithin, natural almond flavour.",
+    allergens: "Milk, peanuts, almonds, soy.",
     sortOrder: 1,
   },
   {
     slug: "strawberry",
-    name: "Strawberry",
+    name: "Crispy Strawberry",
     tagline: "Fruity & vibrant",
-    description:
-      "Real strawberry pieces in a creamy, bright bar that tastes like dessert and works like fuel. For the afternoon slump, the post-run cool-down, the moment you want something sweet that's still on plan.",
+    description: "Bright strawberry flavour with a light, crispy crunch. A sweet, fruity bite to savour.",
     color: "#A04150",
     ink: "cream",
     price: 30,
     barsPerBox: 12,
-    weightGrams: 60,
-    nutrition: { protein: 20, calories: 210, carbs: 22, sugar: 4, fat: 7, fibre: 6 },
-    ingredients: "Milk protein blend, freeze-dried strawberries, white chocolate coating, soluble fibre, natural flavouring.",
+    stock: 50, // PLACEHOLDER starting stock
+    weightGrams: 55,
+    nutrition: { protein: 20, calories: 250, carbs: 25.3, sugar: 4.9, fat: 10, fibre: 2.6 },
+    ingredients: "Peanut butter, milk protein concentrate (MPC), whey protein, sugar-free white chocolate, sugar-free dark chocolate, rice flakes, natural honey, maltitol, soy lecithin, natural strawberry flavour.",
+    allergens: "Milk, peanuts, soy.",
     sortOrder: 2,
   },
   {
     slug: "dark-chocolate",
-    name: "Dark Chocolate",
+    name: "Crispy Dark Chocolate",
     tagline: "Rich & indulgent",
-    description:
-      "Deep cocoa, a fudgy middle and dark chocolate chunks. The one you'll reach for when you've earned it, and the one that makes an early start feel less early.",
+    description: "Rich dark chocolate flavour with a light, crispy crunch. A satisfying bite for chocolate lovers.",
     color: "#556A78",
     ink: "cream",
     price: 30,
     barsPerBox: 12,
-    weightGrams: 60,
-    nutrition: { protein: 21, calories: 230, carbs: 20, sugar: 2, fat: 9, fibre: 7 },
-    ingredients: "Milk protein blend, dark chocolate (70% cocoa), cocoa powder, soluble fibre, cocoa butter, sea salt.",
+    stock: 50, // PLACEHOLDER starting stock
+    weightGrams: 55,
+    nutrition: { protein: 20, calories: 254, carbs: 16, sugar: 2.5, fat: 13, fibre: 2.3 },
+    ingredients: "Peanut butter, milk protein concentrate (MPC), whey protein, sugar-free dark chocolate, rice flakes, natural honey, maltitol, soy lecithin, natural chocolate flavour.",
+    allergens: "Milk, peanuts, soy.",
     sortOrder: 3,
   },
   {
     slug: "coconut-matcha",
-    name: "Coconut Matcha",
+    name: "Matcha Coconut",
     tagline: "Fresh & balanced",
-    description:
-      "Ceremonial-grade matcha meets toasted coconut for a clean, lightly sweet bar with a gentle lift. Calm focus in your bag, wherever the day takes you.",
+    description: "The delicate flavour of matcha meets mellow coconut sweetness. A distinctive pairing to savour in every bite.",
     color: "#9EA488",
     ink: "espresso",
     price: 30,
     barsPerBox: 12,
-    weightGrams: 60,
-    nutrition: { protein: 19, calories: 215, carbs: 20, sugar: 3, fat: 9, fibre: 6 },
-    ingredients: "Milk protein blend, desiccated coconut, matcha green tea powder, soluble fibre, coconut oil.",
+    stock: 50, // PLACEHOLDER starting stock
+    weightGrams: 45,
+    nutrition: { protein: 15, calories: 199, carbs: 14, sugar: 1.5, fat: 11, fibre: 1.5 },
+    ingredients: "Peanut butter, milk protein concentrate (MPC), whey protein, sugar-free white chocolate, matcha, coconut oil, allulose, natural coconut flavour.",
+    allergens: "Milk, peanuts.",
     sortOrder: 4,
   },
 ];
 
-// PLACEHOLDER delivery settings (seed for the `settings` table).
+// Seed for the `settings` table.
 export const DEFAULT_SETTINGS = {
   currency: "USD",
-  deliveryFee: 3,
-  freeDeliveryOver: 60 as number | null, // null = never free
+  lowStockAt: 10, // admin warning at or below this many boxes
 };
 
-// PLACEHOLDER contact details until the owner sends the real ones.
+// Contact details from the owner (27 Oct 2026). The phone number is also the WhatsApp number.
+// Instagram (@brydge.lb) is real.
 export const CONTACT = {
-  phone: "+961 70 000 000",
-  whatsapp: "96170000000",
-  email: "hello@brydge.com",
-  instagram: "brydge.bars",
+  phone: "+961 79 392 092",
+  whatsapp: "96179392092",
+  email: "admin@brydgepb.com",
+  instagram: "brydge.lb",
   area: "Beirut, Lebanon",
 };

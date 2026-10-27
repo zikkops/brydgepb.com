@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BoxDiscounts } from "@/components/BoxDiscounts";
 import { FlavourSwitcher } from "@/components/home/FlavourSwitcher";
 import { Hero } from "@/components/home/Hero";
 import { Stats } from "@/components/home/Stats";
@@ -6,12 +7,11 @@ import { Marquee } from "@/components/Marquee";
 import { ProductCard } from "@/components/ProductCard";
 import { Reveal } from "@/components/Reveal";
 import { getProducts, getSettings, toSummary } from "@/lib/data";
-import { formatMoney } from "@/lib/pricing";
 
 const STEPS = [
-  { n: "01", title: "Pick your box", text: "Choose your flavours. Mix them up, every box is 12 bars." },
-  { n: "02", title: "We deliver", text: "We call to confirm and bring it to your door." },
-  { n: "03", title: "Pay cash", text: "Pay when it arrives. No card, no account needed." },
+  { n: "01", title: "Pick your boxes", text: "Choose your favourite flavours. Each box contains 12 bars." },
+  { n: "02", title: "Choose how to pay", text: "Pay online at checkout or in cash when your order arrives." },
+  { n: "03", title: "We deliver", text: "Your BRYDGE boxes, delivered to your door." },
 ];
 
 export default async function HomePage() {
@@ -22,7 +22,7 @@ export default async function HomePage() {
     <>
       <Hero products={withNutrition} />
 
-      <Marquee words={["Strength", "Balance", "Everyday fuel", "Built for you"]} className="bg-espresso py-6 text-cream" />
+      <Marquee words={["Simplicity", "Balance", "Satisfaction", "Built for you"]} className="bg-espresso py-6 text-cream" />
 
       <FlavourSwitcher products={withNutrition} currency={settings.currency} />
 
@@ -32,7 +32,7 @@ export default async function HomePage() {
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
             <p className="eyebrow text-espresso-soft">The lineup</p>
-            <h2 id="lineup-title" className="display mt-4 text-5xl sm:text-7xl">Four bars.<br />Zero compromise.</h2>
+            <h2 id="lineup-title" className="display mt-4 text-5xl sm:text-7xl">Four flavours.<br />Find your favourite.</h2>
           </div>
           <Link href="/shop" className="btn btn-outline">See the shop</Link>
         </div>
@@ -46,7 +46,7 @@ export default async function HomePage() {
       <section aria-labelledby="cod-title" className="grain bg-almond">
         <div className="mx-auto max-w-7xl px-4 py-24 sm:px-6">
           <p className="eyebrow text-espresso/70">How it works</p>
-          <h2 id="cod-title" className="display mt-4 max-w-3xl text-5xl sm:text-7xl">Order today. Pay at the door.</h2>
+          <h2 id="cod-title" className="display mt-4 max-w-3xl text-5xl sm:text-7xl">Order your way.</h2>
           <Reveal as="ol" className="mt-14 grid gap-6 md:grid-cols-3" stagger={0.15}>
             {STEPS.map((s) => (
               <li key={s.n} className="rounded-[2rem] bg-cream-soft p-8">
@@ -56,15 +56,14 @@ export default async function HomePage() {
               </li>
             ))}
           </Reveal>
-          {settings.freeDeliveryOver !== null && (
-            <p className="mt-10 font-display text-sm font-bold uppercase tracking-widest">
-              Free delivery on orders over {formatMoney(settings.freeDeliveryOver, settings.currency)}
-            </p>
-          )}
+          <p className="mt-10 max-w-2xl text-sm font-semibold">
+            Delivery fees are paid separately to the courier upon delivery, including for orders paid online.
+          </p>
+          <BoxDiscounts price={Math.min(...products.map((p) => p.price))} currency={settings.currency} className="mt-14" />
         </div>
       </section>
 
-      <Marquee words={["Almond", "Strawberry", "Dark Chocolate", "Coconut Matcha"]} className="bg-cream py-8 text-espresso/15" />
+      <Marquee words={products.map((p) => p.name)} className="bg-cream py-8 text-espresso/15" />
     </>
   );
 }

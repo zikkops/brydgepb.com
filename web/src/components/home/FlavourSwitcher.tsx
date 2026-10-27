@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { AddToCartButton } from "@/components/AddToCartButton";
-import { BarArt, INK } from "@/components/BarArt";
-import { Ingredient, INGREDIENTS_BY_FLAVOUR } from "@/components/Ingredient";
+import { INK } from "@/components/BarArt";
+import { ProductPhoto } from "@/components/ProductPhoto";
+import Image from "next/image";
+import { INGREDIENT_PHOTOS } from "@/components/home/ingredientPhotos";
 import type { Nutrition } from "@/data/products";
 import type { ProductSummary } from "@/lib/data";
 import { gsap, MOTION_OK, ScrollTrigger, useGSAP } from "@/lib/gsap";
@@ -107,11 +109,10 @@ export function FlavourSwitcher({ products, currency }: { products: FlavourProdu
             <p className="eyebrow opacity-80">{p.tagline}</p>
             <p className="display mt-3 text-[clamp(2.5rem,12.5cqi,6.5rem)]">{p.name}</p>
             <p className="mt-6 max-w-md text-base opacity-85 sm:text-lg">{p.description}</p>
-            <dl className="mt-8 grid max-w-md grid-cols-3 gap-3">
+            <dl className="mt-8 grid max-w-xs grid-cols-2 gap-3">
               {[
                 ["Protein", `${p.nutrition.protein}g`],
                 ["Calories", `${p.nutrition.calories}`],
-                ["Sugar", `${p.nutrition.sugar}g`],
               ].map(([k, v]) => (
                 <div key={k} className="rounded-2xl border-2 px-3 py-3" style={{ borderColor: `${ink}33` }}>
                   <dt className="text-[10px] font-bold uppercase tracking-widest opacity-70">{k}</dt>
@@ -120,7 +121,7 @@ export function FlavourSwitcher({ products, currency }: { products: FlavourProdu
               ))}
             </dl>
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <AddToCartButton slug={p.slug} inStock={p.inStock} className="btn" style={{ background: ink, color: p.color }}>
+              <AddToCartButton slug={p.slug} inStock={p.inStock} className="btn btn-ink" style={{ "--btn-bg": ink, "--btn-fg": p.color } as React.CSSProperties}>
                 Add to cart · {formatMoney(p.price, currency)}
               </AddToCartButton>
               <Link href={`/shop/${p.slug}`} className="btn btn-outline">
@@ -139,16 +140,22 @@ export function FlavourSwitcher({ products, currency }: { products: FlavourProdu
             {String(active + 1).padStart(2, "0")}
           </p>
           <div data-flavour-bar className="absolute left-[4%] top-[34%] w-[92%] drop-shadow-[0_30px_30px_rgba(0,0,0,0.3)]">
-            <BarArt name={p.name} color={p.color} ink={p.ink} protein={p.nutrition.protein} className="w-full" />
+            <ProductPhoto slug={p.slug} name={p.name} color={p.color} ink={p.ink} protein={p.nutrition.protein} sizes="(min-width: 768px) 46vw, 92vw" />
           </div>
-          {(INGREDIENTS_BY_FLAVOUR[p.slug] ?? []).map((kind, i) => (
+          {(INGREDIENT_PHOTOS[p.slug] ?? []).map((ing, i) => (
             <div
               key={`${p.slug}-${i}`}
               data-flavour-ingredient
-              className="absolute w-[14%]"
-              style={{ top: ["8%", "70%", "18%"][i], left: ["12%", "20%", "76%"][i] }}
+              className="absolute"
+              style={{ top: ing.top, left: ing.left, width: ing.width }}
             >
-              <Ingredient kind={kind} className="w-full drop-shadow-lg" />
+              <Image
+                src={ing.src}
+                alt={ing.alt}
+                sizes="(min-width: 768px) 14vw, 25vw"
+                className="h-auto w-full drop-shadow-[0_16px_14px_rgba(0,0,0,0.35)]"
+                style={{ rotate: `${ing.rotate}deg` }}
+              />
             </div>
           ))}
         </div>

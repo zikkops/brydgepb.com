@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BarArt } from "@/components/BarArt";
+import { ProductPhoto } from "@/components/ProductPhoto";
 import { MadeSteps } from "@/components/MadeSteps";
 import { Marquee } from "@/components/Marquee";
 import { PageIntro } from "@/components/PageIntro";
@@ -9,50 +9,50 @@ import { PRODUCTS } from "@/data/products";
 
 export const metadata: Metadata = {
   title: "About us",
-  description: "Brydge makes protein bars for real days: strength, balance and everyday fuel.",
+  description: "Brydge makes protein bars that get both taste and nutrition right: simplicity, balance and satisfaction.",
 };
 
-// PLACEHOLDER copy for the whole page until the owner writes the real story (UPGRADE.md P4.2).
+// Copy from the owner's agreed About Us change list (14 Oct 2026).
 
 const VALUES = [
-  { title: "Strength", text: "Real protein in every bar, so the work you put in has something to build on.", bg: "bg-strawberry", fg: "text-paper" },
-  { title: "Balance", text: "Low sugar, real ingredients and flavours that taste like food, not a lab.", bg: "bg-matcha", fg: "text-espresso" },
-  { title: "Everyday fuel", text: "Made for bags, desks and car seats. Something good to reach for, every single day.", bg: "bg-chocolate", fg: "text-paper" },
+  { title: "Simplicity", text: "Simply making a better choice while getting the protein you need.", bg: "bg-almond", fg: "text-espresso" },
+  { title: "Balance", text: "Balanced between good nutrition and what you enjoy eating.", bg: "bg-matcha", fg: "text-espresso" },
+  { title: "Satisfaction", text: "Satisfied with great taste, the right texture, and a bar you crave.", bg: "bg-chocolate", fg: "text-paper" },
 ];
 
 const STEPS = [
-  { title: "Start with real food", text: "Nuts, cocoa, fruit and matcha we'd happily eat on their own, picked for flavour first.", color: "#CEA67D" },
-  { title: "Build the protein", text: "A milk protein blend for a soft, chewy bite, never chalky, and 15g or more in every bar.", color: "#A04150" },
+  { title: "Start with real food", text: "We start with ingredients like nuts, cocoa and matcha, carefully chosen for their flavour.", color: "#CEA67D" },
+  { title: "Build the protein", text: "We use milk protein concentrate and whey protein for a soft, chewy bar with 15–20g of protein.", color: "#A04150" },
+  // To check before publishing: "fibre" and "energy lasts past lunchtime" against the final product information.
   { title: "Keep it balanced", text: "Sweetened lightly and packed with fibre, so the energy lasts past lunchtime.", color: "#556A78" },
-  { title: "Wrap it for your day", text: "Sealed fresh, boxed in twelves and brought to your door by people who'll call you first.", color: "#9EA488" },
+  { title: "Wrap it for your day", text: "Individually wrapped and packed in boxes of twelve, ready whenever you need a snack.", color: "#9EA488" },
 ];
 
 export default function AboutPage() {
   return (
     <>
-      <PageIntro eyebrow="About us" title="Built for real days." lead="Brydge started with a simple frustration: protein bars that were either healthy or tasty, never both. So we built our own." />
+      <PageIntro eyebrow="About us" title="The bar we wished existed." lead="We couldn't find a protein bar that got both taste and nutrition right. So we made our own." />
 
       <section className="mx-auto grid max-w-7xl items-center gap-12 px-4 pb-24 sm:px-6 md:grid-cols-2">
         <Reveal className="grid grid-cols-2 gap-4" stagger={0.12}>
           {PRODUCTS.map((p, i) => (
             <div key={p.slug} className={`grain flex aspect-square items-center rounded-[2rem] p-4 ${i % 2 ? "translate-y-8" : ""}`} style={{ background: p.color }}>
-              <BarArt name={p.name} color={p.color} ink={p.ink} protein={p.nutrition.protein} className={`w-full ${i % 2 ? "rotate-6" : "-rotate-6"}`} />
+              <ProductPhoto slug={p.slug} name={p.name} color={p.color} ink={p.ink} protein={p.nutrition.protein} sizes="(min-width: 768px) 22vw, 45vw" className={i % 2 ? "rotate-6" : "-rotate-6"} />
             </div>
           ))}
         </Reveal>
         <Reveal className="space-y-6 text-lg text-espresso-soft">
-          <p className="display text-4xl text-espresso sm:text-5xl">A bridge between how you want to eat and how your day actually goes.</p>
-          <p>
-            Early starts, long commutes, a workout squeezed in before dinner. Real days don&apos;t leave much room for perfect meals. That&apos;s the gap Brydge fills: a bar
-            with the protein your body needs and a taste you&apos;ll actually look forward to.
-          </p>
-          <p>
-            We keep the lineup small on purpose. Four flavours, each one worked on until it was right, each with its own colour so you can find your favourite at a glance.
-          </p>
+          <h2 className="display text-4xl text-espresso sm:text-5xl">It started with two brothers.</h2>
+          <p>Brothers by bond, we trained together and shared the same frustration: finding a bar that got both taste and nutrition right.</p>
+          <p>So we made a bar we would actually look forward to eating. Great taste, balanced nutrition, and a place in our everyday routine.</p>
+          <p className="font-semibold text-espresso">That&apos;s how BRYDGE was born.</p>
+          <p>To us, BRYDGE is more than a name. It&apos;s a bridge between You and Future You, built on small, everyday choices.</p>
+          <p>Whether you train regularly or simply want a delicious snack during your day, BRYDGE is built for you.</p>
+          <p>We keep the lineup small on purpose. Four flavours, each carefully refined and wrapped in its own colour, so you can spot your favourite at a glance.</p>
         </Reveal>
       </section>
 
-      <Marquee words={["Strength", "Balance", "Everyday fuel"]} className="bg-espresso py-6 text-cream" />
+      <Marquee words={["Simplicity", "Balance", "Satisfaction"]} className="bg-espresso py-6 text-cream" />
 
       <section aria-labelledby="values-title" className="mx-auto max-w-7xl px-4 py-24 sm:px-6">
         <p className="eyebrow text-espresso-soft">What we stand for</p>
@@ -71,7 +71,7 @@ export default function AboutPage() {
       <section aria-labelledby="made-title" className="bg-cream-soft">
         <div className="mx-auto grid max-w-7xl gap-14 px-4 py-24 sm:px-6 lg:grid-cols-[1fr_1.4fr]">
           <div className="lg:sticky lg:top-32 lg:self-start">
-            <p className="eyebrow text-espresso-soft">From kitchen to your bag</p>
+            <p className="eyebrow text-espresso-soft">From our kitchen to your next bite</p>
             <h2 id="made-title" className="display mt-4 text-5xl sm:text-6xl">How a Brydge bar is made</h2>
           </div>
           <MadeSteps steps={STEPS} />

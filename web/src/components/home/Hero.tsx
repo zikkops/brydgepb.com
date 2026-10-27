@@ -107,13 +107,13 @@ export function Hero({ products }: { products: ProductSummary[] }) {
 
       <div className="relative mx-auto flex w-full max-w-7xl items-start px-4 pt-6 sm:px-6 lg:items-center lg:pb-12 lg:pt-0">
         <div data-hero-copy className="relative z-10 max-w-xl">
-          <p data-hero-fade className="eyebrow text-espresso-soft">Strength · Balance · Everyday fuel</p>
+          <p data-hero-fade className="eyebrow text-espresso-soft">Simplicity · Balance · Satisfaction</p>
           <h1 className="display mt-4 text-[clamp(3rem,7vw,5.75rem)]">
             <span className="block"><SplitWords text="Built" /></span>
             <span className="block"><SplitWords text="for you." /></span>
           </h1>
           <p data-hero-fade className="mt-5 max-w-sm text-base text-espresso-soft sm:text-lg">
-            Protein bars made for real days. Real protein, four honest flavours, delivered to your door and paid in cash.
+            Protein bars that bring together great taste and balanced nutrition. Four flavours to find your favourite.
           </p>
           <div data-hero-fade className="mt-7 flex flex-wrap gap-3">
             <Link href="/shop" className="btn btn-dark">Shop the bars</Link>

@@ -1,8 +1,10 @@
 "use client";
 
 import { useRef } from "react";
-import { BarArt, INK } from "@/components/BarArt";
-import { Ingredient, INGREDIENTS_BY_FLAVOUR } from "@/components/Ingredient";
+import { INK } from "@/components/BarArt";
+import { ProductPhoto } from "@/components/ProductPhoto";
+import Image from "next/image";
+import { INGREDIENT_PHOTOS } from "@/components/home/ingredientPhotos";
 import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
 
 // Product page art: the bar spins in, then drifts; its ingredients orbit it.
@@ -32,13 +34,19 @@ export function ProductHero({ slug, name, color, ink, protein }: { slug: string;
       <div className="absolute inset-[22%] rounded-full opacity-15" style={{ background: INK[ink] }} />
       <div data-ph-bar className="absolute left-[2%] top-[33%] w-[96%] -rotate-12">
         <div data-ph-bar-inner className="drop-shadow-[0_30px_30px_rgba(0,0,0,0.35)]">
-          <BarArt name={name} color={color} ink={ink} protein={protein} className="w-full" />
+          <ProductPhoto slug={slug} name={name} color={color} ink={ink} protein={protein} sizes="(min-width: 768px) 48vw, 96vw" priority />
         </div>
       </div>
-      {(INGREDIENTS_BY_FLAVOUR[slug] ?? []).map((kind, i) => (
-        <div key={i} data-ph-ing className="absolute w-[16%]" style={{ top: ["6%", "74%", "12%"][i], left: ["14%", "66%", "72%"][i] }}>
+      {(INGREDIENT_PHOTOS[slug] ?? []).map((ing, i) => (
+        <div key={i} data-ph-ing className="absolute" style={{ top: ing.top, left: ing.left, width: ing.width }}>
           <div data-ph-ing-inner>
-            <Ingredient kind={kind} className="w-full drop-shadow-lg" />
+            <Image
+              src={ing.src}
+              alt={ing.alt}
+              sizes="(min-width: 768px) 14vw, 25vw"
+              className="h-auto w-full drop-shadow-[0_16px_14px_rgba(0,0,0,0.35)]"
+              style={{ rotate: `${ing.rotate}deg` }}
+            />
           </div>
         </div>
       ))}

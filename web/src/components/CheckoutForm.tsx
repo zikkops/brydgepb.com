@@ -5,11 +5,11 @@ import { useRouter } from "next/navigation";
 import { startTransition, useActionState, useEffect } from "react";
 import { placeOrder, type ActionResult } from "@/app/actions";
 import { OrderSummary, useCartLines } from "@/components/CartView";
-import { cart } from "@/lib/cart";
+import { cart, lineProblem } from "@/lib/cart";
 import type { ProductSummary } from "@/lib/data";
-import { formatMoney, type DeliverySettings } from "@/lib/pricing";
+import { boxPrice, formatMoney } from "@/lib/pricing";
 
-export function CheckoutForm({ products, settings }: { products: ProductSummary[]; settings: DeliverySettings }) {
+export function CheckoutForm({ products, currency }: { products: ProductSummary[]; currency: string }) {
   const router = useRouter();
   const lines = useCartLines(products);
   const [state, action, pending] = useActionState<ActionResult | null, FormData>(placeOrder, null);
@@ -31,6 +31,7 @@ export function CheckoutForm({ products, settings }: { products: ProductSummary[
     );
   }
 
+  const boxes = lines.reduce((sum, l) => sum + l.quantity, 0);
   const items = JSON.stringify(lines.map((l) => ({ slug: l.product.slug, quantity: l.quantity })));
 
   return (
@@ -101,15 +102,15 @@ export function CheckoutForm({ products, settings }: { products: ProductSummary[
             <li key={l.product.slug} className="flex items-center gap-3 text-sm">
               <span className="size-8 shrink-0 rounded-full" style={{ background: l.product.color }} />
               <span className="flex-1">{l.quantity} × {l.product.name}</span>
-              <span className="font-semibold">{formatMoney(l.unitPrice * l.quantity, settings.currency)}</span>
+              <span className="font-semibold">{formatMoney(boxPrice(l.unitPrice, boxes) * l.quantity, currency)}</span>
             </li>
           ))}
         </ul>
-        <OrderSummary lines={lines} settings={settings} />
+        <OrderSummary lines={lines} currency={currency} />
         {state && !state.ok && (
           <p role="alert" className="mt-4 rounded-2xl bg-strawberry px-4 py-3 text-sm text-paper">{state.error}</p>
         )}
-        <button type="submit" disabled={pending || lines.some((l) => !l.product.inStock)} className="btn btn-dark mt-4 w-full">
+        <button type="submit" disabled={pending || lines.some((l) => lineProblem(l.product, l.quantity))} className="btn btn-dark mt-4 w-full">
           {pending ? "Placing your order…" : "Place order"}
         </button>
         <Link href="/cart" className="mt-3 block text-center text-sm underline underline-offset-4">Back to cart</Link>

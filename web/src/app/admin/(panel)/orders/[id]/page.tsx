@@ -9,9 +9,11 @@ import { createClient } from "@/lib/supabase/server";
 
 const when = (iso: string) => new Date(iso).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Beirut" });
 
-export default async function AdminOrderPage({ params }: PageProps<"/admin/orders/[id]">) {
+export default async function AdminOrderPage({ params, searchParams }: PageProps<"/admin/orders/[id]">) {
   await requireAdmin();
   const { id } = await params;
+  const errorParam = (await searchParams).error;
+  const actionError = typeof errorParam === "string" ? errorParam.slice(0, 300) : "";
   const supabase = await createClient();
   const { data: order } = await supabase
     .from("orders")
@@ -35,6 +37,8 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/order
         <span className="text-sm text-espresso-soft">Placed {when(order.created_at)} · Cash on delivery</span>
       </div>
 
+      {actionError && <p role="alert" className="mt-6 rounded-2xl bg-strawberry px-4 py-3 text-sm text-paper">{actionError}</p>}
+
       <div className="mt-8 grid gap-6 lg:grid-cols-[1.5fr_1fr]">
         <div className="space-y-6">
           <section className="rounded-3xl bg-paper p-6">
@@ -52,7 +56,7 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/order
             </table>
             <dl className="mt-4 space-y-1 border-t border-line pt-4 text-sm">
               <div className="flex justify-between"><dt>Subtotal</dt><dd>{money(order.subtotal)}</dd></div>
-              <div className="flex justify-between"><dt>Delivery</dt><dd>{money(order.delivery_fee)}</dd></div>
+              <div className="flex justify-between"><dt>Delivery</dt><dd>{Number(order.delivery_fee) > 0 ? money(order.delivery_fee) : "Courier collects"}</dd></div>
               <div className="flex justify-between text-base font-bold"><dt>Collect in cash</dt><dd>{money(order.total)}</dd></div>
             </dl>
           </section>
