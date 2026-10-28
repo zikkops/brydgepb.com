@@ -56,11 +56,7 @@ export function ProductCard({ product: p, protein, currency }: { product: Produc
       >
         <div className="flex items-start justify-between gap-3">
           <p className="eyebrow opacity-80">{p.tagline}</p>
-          {(!p.inStock || p.stock <= 5) && (
-            <span className="whitespace-nowrap rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-widest" style={{ background: ink, color: p.color }}>
-              {p.inStock ? `${p.stock} left` : "Sold out"}
-            </span>
-          )}
+          {!p.inStock && <span className="whitespace-nowrap rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-widest" style={{ background: ink, color: p.color }}>Sold out</span>}
         </div>
         <Link href={`/shop/${p.slug}`} className="mt-2 block after:absolute after:inset-0 after:content-['']">
           <h3 className="display text-[clamp(1.5rem,12.5cqi,2.4rem)]">{p.name}</h3>

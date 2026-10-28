@@ -1,20 +1,18 @@
 # Brydge web
 
-Next.js 16 + Supabase shop for Brydge protein bars. Plan: `../UPGRADE.md`.
+Next.js 16 shop for Brydge protein bars. Plan: `../UPGRADE.md`.
 
 ```bash
 npm install
 npm run dev        # http://localhost:3000
-npm test           # order totals
+npm test           # box discounts, totals, WhatsApp order message
 npm run lint && npm run build
 ```
 
-## Connecting Supabase
+There is no backend for now. Products and prices are in `src/data/products.ts`.
+Checkout writes the order into a WhatsApp message to the Brydge number
+(`CONTACT.whatsapp` in the same file); the customer presses send.
+Every page is static, so the build needs no environment variables.
 
-1. Create a Supabase project.
-2. Copy `.env.example` to `.env.local` and fill in the URL, anon key and service-role key.
-3. Paste `supabase/setup.sql` into Supabase → SQL Editor and run it once
-   (regenerate it with `npm run db:setup-sql` after changing the migrations or `src/data/products.ts`).
-4. Create an admin user as described at the end of `setup.sql`, then sign in at `/admin/login`.
-
-Until then the site shows the seed products, and checkout/contact reply "isn't connected yet".
+The previous Supabase backend (orders, stock, admin) is kept in git tag
+`supabase-backend-2026-10-27`.

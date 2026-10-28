@@ -8,7 +8,7 @@ import type { ProductSummary } from "@/lib/data";
 import { boxPrice, calculateTotals, formatMoney, MAX_QTY_PER_ITEM } from "@/lib/pricing";
 
 // Joins the cart (slugs + quantities from localStorage) with today's products
-// and prices from the server. Unknown slugs (a product that was removed) drop out.
+// and prices. Unknown slugs (a product that was removed) drop out.
 export function useCartLines(products: ProductSummary[]) {
   const { items } = useCart();
   const lines = items.flatMap((i) => {
@@ -40,7 +40,7 @@ export function OrderSummary({ lines, currency }: { lines: ReturnType<typeof use
       </dl>
       {totals.savings > 0 && <p className="mt-4 rounded-2xl bg-almond/30 px-4 py-3 text-sm">You save {formatMoney(totals.savings, currency)} on this order.</p>}
       <p className="mt-4 text-xs text-espresso-soft">
-        Delivery fees are paid separately to the courier upon delivery, including for orders paid online.
+        Delivery fees are paid separately to the courier upon delivery.
       </p>
     </div>
   );
@@ -75,9 +75,9 @@ export function CartView({ products, currency }: { products: ProductSummary[]; c
                 {boxPrice(p.price, boxes) < p.price && <s className="mr-1">{formatMoney(p.price, currency)}</s>}
                 {formatMoney(boxPrice(p.price, boxes), currency)} a box
               </p>
-              {lineProblem(p, quantity) && <p className="mt-1 text-sm font-semibold text-strawberry">{lineProblem(p, quantity)}</p>}
+              {lineProblem(p) && <p className="mt-1 text-sm font-semibold text-strawberry">{lineProblem(p)}</p>}
             </div>
-            <QuantityStepper value={quantity} onChange={(q) => cart.set(p.slug, q)} max={Math.max(1, Math.min(MAX_QTY_PER_ITEM, p.stock))} label={`Boxes of ${p.name}`} />
+            <QuantityStepper value={quantity} onChange={(q) => cart.set(p.slug, q)} max={MAX_QTY_PER_ITEM} label={`Boxes of ${p.name}`} />
             <p className="w-20 text-right font-display font-extrabold">{formatMoney(boxPrice(p.price, boxes) * quantity, currency)}</p>
             <button type="button" onClick={() => cart.remove(p.slug)} className="min-h-11 text-sm text-espresso-soft underline underline-offset-4 hover:text-strawberry">
               Remove
@@ -87,7 +87,7 @@ export function CartView({ products, currency }: { products: ProductSummary[]; c
       </ul>
       <div className="lg:sticky lg:top-28 lg:self-start">
         <OrderSummary lines={lines} currency={currency} />
-        {lines.some((l) => lineProblem(l.product, l.quantity)) ? (
+        {lines.some((l) => lineProblem(l.product)) ? (
           <p className="mt-4 text-sm text-strawberry">Fix the items marked above to continue.</p>
         ) : (
           <Link href="/checkout" className="btn btn-dark mt-4 w-full">Checkout</Link>

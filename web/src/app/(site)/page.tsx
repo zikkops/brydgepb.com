@@ -10,8 +10,8 @@ import { getProducts, getSettings, toSummary } from "@/lib/data";
 
 const STEPS = [
   { n: "01", title: "Pick your boxes", text: "Choose your favourite flavours. Each box contains 12 bars." },
-  { n: "02", title: "Choose how to pay", text: "Pay online at checkout or in cash when your order arrives." },
-  { n: "03", title: "We deliver", text: "Your BRYDGE boxes, delivered to your door." },
+  { n: "02", title: "Send it on WhatsApp", text: "Checkout writes your order into a WhatsApp message. Press send and we confirm." },
+  { n: "03", title: "We deliver", text: "Your BRYDGE boxes, delivered to your door. Pay cash when they arrive." },
 ];
 
 export default async function HomePage() {
@@ -57,7 +57,7 @@ export default async function HomePage() {
             ))}
           </Reveal>
           <p className="mt-10 max-w-2xl text-sm font-semibold">
-            Delivery fees are paid separately to the courier upon delivery, including for orders paid online.
+            Delivery fees are paid separately to the courier upon delivery.
           </p>
           <BoxDiscounts price={Math.min(...products.map((p) => p.price))} currency={settings.currency} className="mt-14" />
         </div>

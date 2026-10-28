@@ -10,6 +10,11 @@ import { Reveal } from "@/components/Reveal";
 import { getProduct, getProducts, getSettings } from "@/lib/data";
 import { formatMoney } from "@/lib/pricing";
 
+// All four product pages are built ahead of time (products live in src/data/products.ts).
+export async function generateStaticParams() {
+  return (await getProducts()).map((p) => ({ slug: p.slug }));
+}
+
 export async function generateMetadata({ params }: PageProps<"/shop/[slug]">): Promise<Metadata> {
   const product = await getProduct((await params).slug);
   if (!product) return { title: "Not found" };
@@ -40,9 +45,9 @@ export default async function ProductPage({ params }: PageProps<"/shop/[slug]">)
                 Box of {product.barsPerBox} × {product.weightGrams}g bars
               </span>
             </p>
-            <ProductBuy slug={product.slug} inStock={product.inStock} stock={product.stock} color={product.color} ink={product.ink} />
+            <ProductBuy slug={product.slug} inStock={product.inStock} color={product.color} ink={product.ink} />
             <BoxDiscountsInline price={product.price} currency={settings.currency} />
-            <p className="mt-4 text-sm opacity-80">Pay online or in cash on delivery</p>
+            <p className="mt-4 text-sm opacity-80">Order on WhatsApp · cash on delivery</p>
           </div>
         </div>
       </section>

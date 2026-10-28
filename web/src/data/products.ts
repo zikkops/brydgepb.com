@@ -1,10 +1,11 @@
 // The four Brydge flavours, one per colour in the brand palette (24 Sep 2026).
-// This is the seed for the `products` table (npm run db:seed-sql) and what the
-// shop shows until Supabase is connected.
+// The shop reads products straight from this file: there is no database for
+// now (owner, 27 Oct 2026; orders go through WhatsApp). Edit here to change a
+// product, price or "sold out", then redeploy.
 //
 // Names, taglines, descriptions, bar weights, ingredients, allergens and
 // nutrition come from the owner's agreed change list (14 Oct 2026).
-// PLACEHOLDER: prices (pending the manufacturer) and starting stock.
+// PLACEHOLDER: prices (pending the manufacturer).
 
 export type Nutrition = {
   protein: number; // grams per bar
@@ -24,7 +25,7 @@ export type ProductSeed = {
   ink: "espresso" | "cream"; // readable text colour on top of `color`
   price: number; // per box, in USD
   barsPerBox: number;
-  stock: number; // boxes on hand when the database is first set up
+  inStock: boolean; // false shows "Sold out" and can't be added to the cart
   weightGrams: number; // per bar
   nutrition: Nutrition;
   ingredients: string;
@@ -42,7 +43,7 @@ export const PRODUCTS: ProductSeed[] = [
     ink: "espresso",
     price: 30,
     barsPerBox: 12,
-    stock: 50, // PLACEHOLDER starting stock
+    inStock: true,
     weightGrams: 45,
     nutrition: { protein: 15, calories: 190, carbs: 17, sugar: 4, fat: 8, fibre: 2.6 },
     ingredients: "Peanut butter, crushed almonds, milk protein concentrate (MPC), whey protein, sugar-free white chocolate, sugar-free dark chocolate, rice flakes, natural honey, maltitol, soy lecithin, natural almond flavour.",
@@ -58,7 +59,7 @@ export const PRODUCTS: ProductSeed[] = [
     ink: "cream",
     price: 30,
     barsPerBox: 12,
-    stock: 50, // PLACEHOLDER starting stock
+    inStock: true,
     weightGrams: 55,
     nutrition: { protein: 20, calories: 250, carbs: 25.3, sugar: 4.9, fat: 10, fibre: 2.6 },
     ingredients: "Peanut butter, milk protein concentrate (MPC), whey protein, sugar-free white chocolate, sugar-free dark chocolate, rice flakes, natural honey, maltitol, soy lecithin, natural strawberry flavour.",
@@ -74,7 +75,7 @@ export const PRODUCTS: ProductSeed[] = [
     ink: "cream",
     price: 30,
     barsPerBox: 12,
-    stock: 50, // PLACEHOLDER starting stock
+    inStock: true,
     weightGrams: 55,
     nutrition: { protein: 20, calories: 254, carbs: 16, sugar: 2.5, fat: 13, fibre: 2.3 },
     ingredients: "Peanut butter, milk protein concentrate (MPC), whey protein, sugar-free dark chocolate, rice flakes, natural honey, maltitol, soy lecithin, natural chocolate flavour.",
@@ -90,7 +91,7 @@ export const PRODUCTS: ProductSeed[] = [
     ink: "espresso",
     price: 30,
     barsPerBox: 12,
-    stock: 50, // PLACEHOLDER starting stock
+    inStock: true,
     weightGrams: 45,
     nutrition: { protein: 15, calories: 199, carbs: 14, sugar: 1.5, fat: 11, fibre: 1.5 },
     ingredients: "Peanut butter, milk protein concentrate (MPC), whey protein, sugar-free white chocolate, matcha, coconut oil, allulose, natural coconut flavour.",
@@ -100,10 +101,7 @@ export const PRODUCTS: ProductSeed[] = [
 ];
 
 // Seed for the `settings` table.
-export const DEFAULT_SETTINGS = {
-  currency: "USD",
-  lowStockAt: 10, // admin warning at or below this many boxes
-};
+export const CURRENCY = "USD";
 
 // Contact details from the owner (27 Oct 2026). The phone number is also the WhatsApp number.
 // Instagram (@brydge.lb) is real.

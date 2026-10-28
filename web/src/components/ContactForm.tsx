@@ -1,47 +1,43 @@
 "use client";
 
-import { startTransition, useActionState } from "react";
-import { sendContactMessage, type ActionResult } from "@/app/actions";
+import { useState } from "react";
+import { CONTACT } from "@/data/products";
+import { whatsappLink } from "@/lib/whatsapp";
 
+// No backend for now: the message opens in WhatsApp, addressed to Brydge,
+// for the visitor to send.
 export function ContactForm() {
-  const [state, action, pending] = useActionState<ActionResult | null, FormData>(sendContactMessage, null);
+  const [link, setLink] = useState("");
 
-  if (state?.ok) {
+  if (link) {
     return (
       <div role="status" className="py-12 text-center">
-        <p className="display text-4xl">Message sent.</p>
-        <p className="mt-3 text-espresso-soft">Thanks for writing. We&apos;ll get back to you soon.</p>
+        <p className="display text-4xl">Almost sent.</p>
+        <p className="mt-3 text-espresso-soft">Your message is ready in WhatsApp. Press send and we&apos;ll get back to you soon.</p>
+        <a href={link} target="_blank" rel="noreferrer" className="btn btn-dark mt-8">Open WhatsApp again</a>
+        <p className="mt-6 text-sm text-espresso-soft">
+          Prefer email? Write to <a href={`mailto:${CONTACT.email}`} className="underline underline-offset-4">{CONTACT.email}</a>.
+        </p>
       </div>
     );
   }
 
+  function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    const get = (k: string) => String(fd.get(k) ?? "").trim();
+    const text = [`Hi Brydge! (${get("subject")})`, "", get("message"), "", `${get("name")}`].join("\n");
+    const url = whatsappLink(text);
+    window.open(url, "_blank", "noopener");
+    setLink(url);
+  }
+
   return (
-    // startTransition instead of <form action>, so an error doesn't clear the message.
-    <form
-      onSubmit={(e) => {
-        e.preventDefault();
-        const fd = new FormData(e.currentTarget);
-        startTransition(() => action(fd));
-      }}
-      className="space-y-5"
-    >
-      <div className="absolute -left-[9999px]" aria-hidden>
-        <label>Website <input name="website" tabIndex={-1} autoComplete="off" /></label>
-      </div>
+    <form onSubmit={onSubmit} className="space-y-5">
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <label htmlFor="c-name" className="label">Name</label>
           <input id="c-name" name="name" required autoComplete="name" className="field" maxLength={200} />
-        </div>
-        <div>
-          <label htmlFor="c-email" className="label">Email</label>
-          <input id="c-email" name="email" type="email" required autoComplete="email" className="field" maxLength={200} />
-        </div>
-      </div>
-      <div className="grid gap-5 sm:grid-cols-2">
-        <div>
-          <label htmlFor="c-phone" className="label">Phone <span className="normal-case tracking-normal opacity-60">(optional)</span></label>
-          <input id="c-phone" name="phone" type="tel" autoComplete="tel" className="field" maxLength={30} />
         </div>
         <div>
           <label htmlFor="c-subject" className="label">Subject</label>
@@ -56,12 +52,13 @@ export function ContactForm() {
       </div>
       <div>
         <label htmlFor="c-message" className="label">Message</label>
-        <textarea id="c-message" name="message" required rows={6} className="field" maxLength={5000} />
+        <textarea id="c-message" name="message" required rows={6} className="field" maxLength={2000} />
       </div>
-      {state && !state.ok && <p role="alert" className="rounded-2xl bg-strawberry px-4 py-3 text-sm text-paper">{state.error}</p>}
-      <button type="submit" disabled={pending} className="btn btn-dark w-full sm:w-auto">
-        {pending ? "Sending…" : "Send message"}
-      </button>
+      <button type="submit" className="btn btn-dark w-full sm:w-auto">Send on WhatsApp</button>
+      <p className="text-sm text-espresso-soft">
+        Opens WhatsApp with your message ready to send. Prefer email?{" "}
+        <a href={`mailto:${CONTACT.email}`} className="underline underline-offset-4">{CONTACT.email}</a>
+      </p>
     </form>
   );
 }

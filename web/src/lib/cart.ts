@@ -4,7 +4,7 @@ import { useMemo, useSyncExternalStore } from "react";
 import { MAX_QTY_PER_ITEM } from "@/lib/pricing";
 
 // The cart lives in localStorage: slugs and quantities only, never prices.
-// Prices come from the server on every page and again at checkout.
+// Prices come from src/data/products.ts on every page.
 
 export type CartItem = { slug: string; quantity: number };
 
@@ -86,9 +86,8 @@ export const cart = {
   },
 };
 
-// A line can be checked out only if the product is on sale and enough boxes are left.
-export const lineProblem = (p: { inStock: boolean; stock: number; name: string }, quantity: number) =>
-  !p.inStock ? "Sold out: remove it to check out." : quantity > p.stock ? `Only ${p.stock} left: lower the quantity.` : null;
+// A line can be checked out only if the product isn't sold out.
+export const lineProblem = (p: { inStock: boolean }) => (!p.inStock ? "Sold out: remove it to check out." : null);
 
 export function useCart() {
   const raw = useSyncExternalStore(subscribe, getSnapshot, () => "[]");

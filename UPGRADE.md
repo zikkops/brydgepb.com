@@ -101,7 +101,25 @@ plus `cancelled` (admin only).
 
 ---
 
-## Current state (19 Oct 2026)
+## Current state (27 Oct 2026): no backend, WhatsApp ordering
+
+Owner decision (27 Oct 2026): keep hosting on Hostinger, deployed from GitHub, and
+**remove Supabase for now**; the backend will be replaced later.
+
+- Removed: Supabase clients and keys, `/admin`, order confirmation pages, server actions,
+  database migrations/seed, stock counts, Resend email alerts, `proxy.ts`. All recoverable
+  from git tag `supabase-backend-2026-10-27`.
+- Checkout now builds the order (items, box discount, total, name, phone, address, notes,
+  reference `BRY-YYMMDD-XXXX`) into a WhatsApp message to +961 79 392 092 and opens it;
+  the customer presses send. Contact form does the same. Cart empties after checkout.
+- Products, prices and "sold out" (`inStock`) are edited in `web/src/data/products.ts`.
+- Every page is static (product pages via `generateStaticParams`); the build needs no env vars.
+- Verified: lint, 16 tests, build; checkout and contact flows tested in a browser (WhatsApp stubbed).
+- Live-site findings before this change (brydgepb.com, 27 Oct): it ran an older build, wasn't
+  connected to Supabase, and Hostinger served JS slowly (8–10 s), which delays every animation.
+  Redeploy from `main` and purge Hostinger's cache after pushing.
+
+## Earlier state
 
 - **Connected to Supabase** (project `brydge`). Tested end to end on localhost against the real database:
   checkout created BRY-000001 (2 Almond + 1 Dark Chocolate, $90, free delivery) and took the boxes off stock;
