@@ -5,9 +5,9 @@ import coconutMatcha from "@/assets/products/coconut-matcha.webp";
 import darkChocolate from "@/assets/products/dark-chocolate.webp";
 import strawberry from "@/assets/products/strawberry.webp";
 
-// Real wrapper photos (owner, 27 Oct 2026): transparent cut-outs the owner
-// supplied (Downloads/"protine images"), trimmed and with stray specks removed,
-// so they sit on any flavour colour.
+// Wrapper photos (owner, 10 Dec 2026): the new wrapper design, cut from the
+// owner's photo of all four bars and made transparent, so they sit on any
+// flavour colour. The first set (27 Oct 2026) is in git history.
 const PHOTOS: Record<string, StaticImageData> = {
   almond,
   strawberry,
